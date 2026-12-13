@@ -1,6 +1,6 @@
 # XIVLauncherCN.Linux
 
-基于 [Soil (AtmoOmen/FFXIVQuickLauncher)](https://github.com/AtmoOmen/FFXIVQuickLauncher) 的国服 FFXIV 启动器 Linux 逻辑核心与命令行前端 `xlcn`。
+基于 [Soil (AtmoOmen/FFXIVQuickLauncher)](https://github.com/AtmoOmen/FFXIVQuickLauncher) 的国服 FFXIV 启动器 Linux 逻辑核心与命令行前端 `xlcn`。项目结构与运作方式见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
 - 上游以 git 子模块形式放在 `upstream/`, **从不修改**。各 `src/<项目>/<项目>.csproj` 通过通配符编译上游源码, 只用同名 Linux 实现替换少数 Windows 专属文件 (`Compile Remove` 行, 位于各项目的 `Linux/` 目录)。
 - wine 环境采用 goatcorp / ottercorp XIVLauncher.Core 的托管 wine-xiv + DXVK 方案。
