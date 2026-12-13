@@ -8,6 +8,33 @@
 
 不支持: WeGame 登录、向已运行的游戏注入 Dalamud、辅助程序、为不可写的游戏目录提权打补丁、全新安装游戏、启动器自更新。
 
+## Nix
+
+仓库是一个 flake, 提供 `packages.x86_64-linux.xlcn` (即 `default`) 与 `overlays.default`。与 nixpkgs 的 `xivlauncher` 相同, xlcn 通过 `steam-run` 运行, 以便下载的 wine-xiv 能在 NixOS 上运行; `steam` 是非自由软件, 使用 overlay 时需要允许它。
+
+```sh
+nix run github:LingLambda/XIVLauncherCN.Linux -- config show
+```
+
+在 NixOS 配置中使用:
+
+```nix
+# flake.nix
+inputs.xlcn = {
+  url = "github:LingLambda/XIVLauncherCN.Linux";
+  inputs.nixpkgs.follows = "nixpkgs";
+};
+
+# NixOS 或 home-manager 模块
+environment.systemPackages = [ inputs.xlcn.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+```
+
+NuGet 依赖锁定在 `nix/deps.json` 中。修改包引用或升级上游子模块后需要重新生成:
+
+```sh
+nix build .#xlcn.fetch-deps && ./result nix/deps.json
+```
+
 ## 构建
 
 ```sh
@@ -37,28 +64,10 @@ dotnet build XIVLauncherCN.Linux.slnx -c Release
 dotnet test tests/XIVLauncher.Linux.Tests -c Release
 ```
 
-发布自包含版本:
+发布自包含版本 (运行时需要 `tar`、`libsecret` 与 Secret Service):
 
 ```sh
 dotnet publish src/XIVLauncher.Cli -c Release -r linux-x64 --sc -o ~/build/xlcn
-```
-
-NixOS 上 nix SDK 自带的运行时包无法在 flatpak 沙盒中运行。发布时需改用微软官方运行时包: 让 `NetCoreTargetingPackRoot` 指向一个只包含 nix SDK 引用包链接的目录, 并使用独立的包缓存:
-
-```sh
-packs="$(dirname "$(readlink -f "$(command -v dotnet)")")/packs"
-mkdir -p /tmp/xlcn-packs
-for p in Microsoft.NETCore.App.Ref Microsoft.AspNetCore.App.Ref; do ln -sfn "$packs/$p" /tmp/xlcn-packs/$p; done
-dotnet publish src/XIVLauncher.Cli -c Release -r linux-x64 --sc \
-    -p:NetCoreTargetingPackRoot=/tmp/xlcn-packs --packages /tmp/xlcn-nuget -o ~/build/xlcn
-```
-
-## 在 flatpak 沙盒中运行
-
-可以借用 `cn.ottercorp.xivlaunchercn` 的运行环境 (需要 `tar`、`libsecret` 与 Secret Service 访问权限):
-
-```sh
-flatpak run --command="$HOME/build/xlcn/xlcn" cn.ottercorp.xivlaunchercn config show
 ```
 
 ## 使用
@@ -97,6 +106,8 @@ git -C upstream checkout <提交>
 git add upstream
 dotnet build XIVLauncherCN.Linux.slnx -c Release
 dotnet test tests/XIVLauncher.Linux.Tests -c Release
+nix build .#xlcn.fetch-deps && ./result nix/deps.json
+nix build .#xlcn
 ```
 
 ## 许可证

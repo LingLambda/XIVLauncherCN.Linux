@@ -153,11 +153,6 @@ public sealed class ConsoleInteraction
         if (string.IsNullOrEmpty(runtimeDir))
             runtimeDir = "/tmp";
 
-        // flatpak 沙盒内的 $XDG_RUNTIME_DIR 是私有的, 只有 app/<应用 ID> 子目录与宿主共享且路径相同
-        var flatpakId = Environment.GetEnvironmentVariable("FLATPAK_ID");
-        if (!string.IsNullOrEmpty(flatpakId))
-            runtimeDir = Path.Combine(runtimeDir, "app", flatpakId);
-
         var directory = Path.Combine(runtimeDir, "xlcn");
         Directory.CreateDirectory(directory);
 
@@ -177,7 +172,11 @@ public sealed class ConsoleInteraction
         {
             try
             {
-                var psi = new ProcessStartInfo("xdg-open") { UseShellExecute = false };
+                // 打开图片的程序 (常见为浏览器) 会继承输出, 不能让它写到终端
+                var psi = new ProcessStartInfo("sh") { UseShellExecute = false };
+                psi.ArgumentList.Add("-c");
+                psi.ArgumentList.Add("exec xdg-open \"$1\" >/dev/null 2>&1");
+                psi.ArgumentList.Add("xdg-open");
                 psi.ArgumentList.Add(path);
                 Process.Start(psi)?.Dispose();
             }
