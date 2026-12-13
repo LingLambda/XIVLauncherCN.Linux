@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <Import Project="$(RepoRoot)build/NativeShim.props" />
+  <Import Project="$(RepoRoot)build/WineGameLauncher.props" />
 
   <ItemGroup>
     <ProjectReference Include="../XIVLauncher.Application/XIVLauncher.Application.csproj" />

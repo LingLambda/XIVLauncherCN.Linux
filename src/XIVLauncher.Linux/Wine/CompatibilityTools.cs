@@ -230,7 +230,6 @@ public class CompatibilityTools : IDisposable
             try
             {
                 logWriter.WriteLine(errLine.Data);
-                Console.Error.WriteLine(errLine.Data);
             }
             catch (Exception ex) when (ex is ArgumentOutOfRangeException or OverflowException or IndexOutOfRangeException)
             {
@@ -272,12 +271,13 @@ public class CompatibilityTools : IDisposable
         return unixPids.FirstOrDefault();
     }
 
-    public string? UnixToWinePath(string unixPath)
+    public string ToWinePath(string unixPath)
     {
         string[]  launchArguments = ["winepath", "--windows", unixPath];
         using var winePath        = RunInPrefix(launchArguments, redirectOutput: true);
         var       output          = winePath.StandardOutput.ReadToEnd();
-        return output.Split('\n', StringSplitOptions.RemoveEmptyEntries).LastOrDefault();
+        return output.Split('\n', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ??
+               throw new InvalidOperationException($"无法转换为 wine 路径: {unixPath}");
     }
 
     public void AddRegistryKey(string key, string value, string data)

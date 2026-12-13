@@ -30,6 +30,8 @@ docker run --rm -u "$(id -u):$(id -g)" -e CARGO_HOME=/tmp/cargo -v "$PWD":/src -
 
 需要 .NET 10 SDK。
 
+构建 `xlcn` 时会同时发布 `src/XIVLauncher.WineGameLauncher`, 生成 `xlcn-game-launcher.exe` 并复制到 xlcn 的输出目录。这是一个在 wine 中运行的 Windows 程序 (首次构建需要从 NuGet 下载 win-x64 运行时包): 不加载 Dalamud 时, 由它以挂起方式创建游戏进程, 写入上游的 sdologin 参数修复后再恢复运行。缺少这一步时, 游戏会调用自带的盛趣登录模块, 在 wine 中无法登录。
+
 ```sh
 dotnet build XIVLauncherCN.Linux.slnx -c Release
 dotnet test tests/XIVLauncher.Linux.Tests -c Release

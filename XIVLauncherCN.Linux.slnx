@@ -11,6 +11,7 @@
     <Project Path="src/XIVLauncher.Settings/XIVLauncher.Settings.csproj" />
     <Project Path="src/XIVLauncher.Application/XIVLauncher.Application.csproj" />
     <Project Path="src/XIVLauncher.Cli/XIVLauncher.Cli.csproj" />
+    <Project Path="src/XIVLauncher.WineGameLauncher/XIVLauncher.WineGameLauncher.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/XIVLauncher.Linux.Tests/XIVLauncher.Linux.Tests.csproj" />

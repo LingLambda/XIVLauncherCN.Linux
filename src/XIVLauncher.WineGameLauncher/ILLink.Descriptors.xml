@@ -1,0 +1,8 @@
+<linker>
+  <!-- 上游 ExistingProcess 通过反射调用 Process.SetProcessHandle 包装 CreateProcess 返回的句柄 -->
+  <assembly fullname="System.Diagnostics.Process">
+    <type fullname="System.Diagnostics.Process">
+      <method name="SetProcessHandle" />
+    </type>
+  </assembly>
+</linker>

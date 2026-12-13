@@ -1,0 +1,19 @@
+<Project>
+  <!-- 发布 wine 中运行的 Windows 游戏启动器 (src/XIVLauncher.WineGameLauncher) 并复制到 xlcn 输出目录 -->
+  <PropertyGroup>
+    <WineGameLauncherProject>$(RepoRoot)src/XIVLauncher.WineGameLauncher/XIVLauncher.WineGameLauncher.csproj</WineGameLauncherProject>
+    <WineGameLauncherPublishDir>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)wine-game-launcher/$(Configuration)/</WineGameLauncherPublishDir>
+    <!-- xlcn 自身的发布参数 (linux-x64 等) 不能传给 win-x64 的启动器; PublishDir 由 Properties 覆盖, 不能放在这里 (会被一并移除) -->
+    <WineGameLauncherRemovedProperties>RuntimeIdentifier;SelfContained;PublishSingleFile;PublishTrimmed;PublishReadyToRun;_IsPublishing</WineGameLauncherRemovedProperties>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(WineGameLauncherPublishDir)xlcn-game-launcher.exe" Link="xlcn-game-launcher.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="PublishWineGameLauncher" BeforeTargets="BeforeBuild">
+    <!-- 单独的全局属性使还原与发布使用不同的项目实例, 发布时读取的是还原后的资产 -->
+    <MSBuild Projects="$(WineGameLauncherProject)" Targets="Restore" Properties="WineGameLauncherRestore=true" RemoveProperties="$(WineGameLauncherRemovedProperties)" />
+    <MSBuild Projects="$(WineGameLauncherProject)" Targets="Publish" Properties="Configuration=$(Configuration);PublishDir=$(WineGameLauncherPublishDir)" RemoveProperties="$(WineGameLauncherRemovedProperties)" />
+  </Target>
+</Project>

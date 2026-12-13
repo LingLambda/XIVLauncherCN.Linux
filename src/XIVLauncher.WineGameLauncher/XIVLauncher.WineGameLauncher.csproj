@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 在 wine 中运行的 Windows 程序, 由 xlcn 在不加载 Dalamud 时用来启动游戏 -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>xlcn-game-launcher</AssemblyName>
+    <RootNamespace>XIVLauncher.WineGameLauncher</RootNamespace>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <!-- ExistingProcess 的反射目标由 ILLink.Descriptors.xml 保留 -->
+    <NoWarn>$(NoWarn);IL2075</NoWarn>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamSrc)XIVLauncher.Core/DPIAwareness.cs" LinkBase="Upstream" />
+    <Compile Include="$(UpstreamSrc)XIVLauncher.Core/Utilities/ExistingProcess.cs" LinkBase="Upstream" />
+    <Compile Include="$(UpstreamSrc)XIVLauncher.Game/NativeACLFix.cs" LinkBase="Upstream" />
+    <Compile Include="$(UpstreamSrc)XIVLauncher.Game/GameArgumentInterop.cs" LinkBase="Upstream" />
+    <Compile Include="$(UpstreamSrc)XIVLauncher.Game/Exceptions/GameExitedException.cs" LinkBase="Upstream" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <TrimmerRootDescriptor Include="ILLink.Descriptors.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Iced" />
+    <PackageReference Include="Reloaded.Memory" />
+    <PackageReference Include="Reloaded.Memory.Buffers" />
+    <PackageReference Include="Reloaded.Memory.Sigscan" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+  </ItemGroup>
+</Project>

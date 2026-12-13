@@ -59,14 +59,14 @@ public class DalamudInjector : IDalamudRunner
 
             Parallel.Invoke
             (
-                () => gameExePath       = ToWinePath(tools, gameEXE.FullName),
-                () => workingDirectory  = ToWinePath(tools, dalamudStartInfo.WorkingDirectory),
-                () => configurationPath = ToWinePath(tools, dalamudStartInfo.ConfigurationPath),
-                () => loggingPath       = ToWinePath(tools, dalamudStartInfo.LoggingPath),
-                () => pluginDirectory   = ToWinePath(tools, dalamudStartInfo.PluginDirectory),
-                () => assetDirectory    = ToWinePath(tools, dalamudStartInfo.AssetDirectory),
-                () => launcherDirectory = ToWinePath(tools, dalamudStartInfo.LauncherDirectory),
-                () => runtimePath       = ToWinePath(tools, LinuxPlatform.DalamudRuntimeDirectory.FullName)
+                () => gameExePath       = tools.ToWinePath(gameEXE.FullName),
+                () => workingDirectory  = tools.ToWinePath(dalamudStartInfo.WorkingDirectory),
+                () => configurationPath = tools.ToWinePath(dalamudStartInfo.ConfigurationPath),
+                () => loggingPath       = tools.ToWinePath(dalamudStartInfo.LoggingPath),
+                () => pluginDirectory   = tools.ToWinePath(dalamudStartInfo.PluginDirectory),
+                () => assetDirectory    = tools.ToWinePath(dalamudStartInfo.AssetDirectory),
+                () => launcherDirectory = tools.ToWinePath(dalamudStartInfo.LauncherDirectory),
+                () => runtimePath       = tools.ToWinePath(LinuxPlatform.DalamudRuntimeDirectory.FullName)
             );
 
             // 上游已按 Linux 路径写入这两个键 (宿主环境如 NixOS 的 DOTNET_ROOT 在 wine 内同样无效), 这里无条件覆盖为 wine 路径
@@ -161,9 +161,6 @@ public class DalamudInjector : IDalamudRunner
             throw new DalamudRunnerException("Error trying to start Dalamud.", ex);
         }
     }
-
-    private static string ToWinePath(CompatibilityTools tools, string unixPath) =>
-        tools.UnixToWinePath(unixPath) ?? throw new InvalidOperationException($"无法转换为 wine 路径: {unixPath}");
 
     /// <summary>
     ///     读取注入器标准输出, 返回第一行包含 pid 的输出; 之后的输出继续在后台排空并记录, 结束后释放进程对象.
