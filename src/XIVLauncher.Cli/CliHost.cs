@@ -27,6 +27,11 @@ public static class CliHost
 {
     private const string BUILD_ORIGIN = "LingLambda/XIVLauncherCN.Linux";
 
+    // Dalamud 的 latest.7z 使用 64 MiB 以上的 LZMA2 字典, 超出 SharpCompress 默认上限 (64 MiB).
+    // Windows 上由 Resources/7zr.exe 解压, 不经过该上限; Linux 上没有 7zr.exe, 总是回退到 SharpCompress.
+    // 上限只是允许值, 解码时按压缩包声明的字典大小分配内存.
+    private const long LZMA_DICTIONARY_LIMIT = 1536L * 1024 * 1024;
+
     public static string Version { get; } =
         typeof(CliHost).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
 
@@ -39,6 +44,9 @@ public static class CliHost
 
         var appPaths = AppPaths.Create(dataRoot);
         CliLogging.Setup(appPaths.LogPath, options.Verbose);
+
+        SharpCompress.Common.DictionarySizeLimits.Lzma  = LZMA_DICTIONARY_LIMIT;
+        SharpCompress.Common.DictionarySizeLimits.Lzma2 = LZMA_DICTIONARY_LIMIT;
 
         try
         {

@@ -7,8 +7,13 @@ namespace XIVLauncher.Cli;
 
 internal static class CliLogging
 {
-    // RestartMonitor 每 200ms 通过 WMI 查找崩溃处理器, 在 Linux 上必然失败; 只写入日志文件, 不刷屏到终端
-    private const string CRASH_HANDLER_QUERY_FAILED_TEMPLATE = "查询 Dalamud 崩溃处理器进程失败";
+    // 在 Linux 上必然出现的上游警告, 只写入日志文件, 不输出到终端:
+    // RestartMonitor 每 200ms 通过 WMI 查找崩溃处理器; Dalamud 更新时调用不存在的 Resources/7zr.exe 后回退到托管解压.
+    private static readonly HashSet<string> FileOnlyTemplates =
+    [
+        "查询 Dalamud 崩溃处理器进程失败",
+        "[DUPDATE] 系统 7z 不可用，回退到托管解压。"
+    ];
 
     public static void Setup(string logPath, bool verbose)
     {
@@ -30,7 +35,7 @@ internal static class CliLogging
                      .WriteTo.Async(a => a.File(logPath, shared: true))
                      .WriteTo.Logger
                      (console => console
-                                 .Filter.ByExcluding(e => e.MessageTemplate.Text == CRASH_HANDLER_QUERY_FAILED_TEMPLATE)
+                                 .Filter.ByExcluding(e => FileOnlyTemplates.Contains(e.MessageTemplate.Text))
                                  .WriteTo.Console(restrictedToMinimumLevel: consoleLevel, standardErrorFromLevel: LogEventLevel.Verbose)
                      )
                      .CreateLogger();
