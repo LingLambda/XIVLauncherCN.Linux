@@ -27,6 +27,7 @@ let
     }).run;
 
   wineGameLauncher = "src/XIVLauncher.WineGameLauncher/XIVLauncher.WineGameLauncher.csproj";
+  dotnet-sdk = dotnetCorePackages.sdk_10_0;
 in
 buildDotnetModule {
   pname = "xlcn";
@@ -48,8 +49,11 @@ buildDotnetModule {
   # 生成: nix build .#xlcn.fetch-deps && ./result nix/deps.json
   nugetDeps = ./deps.json;
 
-  dotnet-sdk = dotnetCorePackages.sdk_10_0;
+  inherit dotnet-sdk;
   dotnet-runtime = dotnetCorePackages.runtime_10_0;
+
+  # xlcn-game-launcher.exe 的 win-x64 运行时包: 取自 SDK, 版本随 nixpkgs 中的 SDK 变化, 不写入 deps.json
+  buildInputs = dotnet-sdk.targetPackages.win-x64;
 
   # 构建 xlcn 时会发布 win-x64 的 xlcn-game-launcher.exe (build/WineGameLauncher.props);
   # 它不是 xlcn 的项目引用, 需要单独还原, fetch-deps 才会记录它的包

@@ -29,7 +29,34 @@
         default = xlcn;
       };
 
-      # 使用调用方的 nixpkgs; 需要允许 steam 这一非自由软件
+      # 以下两者使用调用方的 nixpkgs; 需要允许 steam 这一非自由软件
       overlays.default = final: _prev: { xlcn = xlcnFor final; };
+
+      nixosModules = rec {
+        xlcn =
+          {
+            config,
+            lib,
+            pkgs,
+            ...
+          }:
+          let
+            cfg = config.programs.xlcn;
+          in
+          {
+            options.programs.xlcn = {
+              enable = lib.mkEnableOption "国服 FFXIV 命令行启动器 xlcn";
+              package = lib.mkOption {
+                type = lib.types.package;
+                default = xlcnFor pkgs;
+                defaultText = lib.literalMD "用系统的 `pkgs` 构建的 xlcn";
+                description = "要安装的 xlcn 包。";
+              };
+            };
+
+            config = lib.mkIf cfg.enable { environment.systemPackages = [ cfg.package ]; };
+          };
+        default = xlcn;
+      };
     };
 }

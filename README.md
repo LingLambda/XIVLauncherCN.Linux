@@ -10,7 +10,7 @@
 
 ## Nix
 
-仓库是一个 flake, 提供 `packages.x86_64-linux.xlcn` (即 `default`) 与 `overlays.default`。与 nixpkgs 的 `xivlauncher` 相同, xlcn 通过 `steam-run` 运行, 以便下载的 wine-xiv 能在 NixOS 上运行; `steam` 是非自由软件, 使用 overlay 时需要允许它。
+仓库是一个 flake, 提供 `packages.x86_64-linux.xlcn` (即 `default`)、`nixosModules.xlcn` (即 `default`) 与 `overlays.default`。与 nixpkgs 的 `xivlauncher` 相同, xlcn 通过 `steam-run` 运行, 以便下载的 wine-xiv 能在 NixOS 上运行; `steam` 是非自由软件, 使用 NixOS 模块或 overlay 时需要在系统中允许它 (例如 `nixpkgs.config.allowUnfree = true`)。
 
 ```sh
 nix run git+https://github.com/LingLambda/XIVLauncherCN.Linux -- config show
@@ -25,9 +25,12 @@ inputs.xlcn = {
   inputs.nixpkgs.follows = "nixpkgs";
 };
 
-# NixOS 或 home-manager 模块
-environment.systemPackages = [ inputs.xlcn.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+# NixOS 配置
+imports = [ inputs.xlcn.nixosModules.xlcn ];
+programs.xlcn.enable = true;
 ```
+
+模块用系统的 `pkgs` 构建 xlcn; `programs.xlcn.package` 可替换为其他包。不使用模块时, 也可以直接安装 `inputs.xlcn.packages.${pkgs.stdenv.hostPlatform.system}.default`。
 
 NuGet 依赖锁定在 `nix/deps.json` 中。修改包引用或升级上游子模块后需要重新生成:
 
