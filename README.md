@@ -13,7 +13,7 @@
 仓库是一个 flake, 提供 `packages.x86_64-linux.xlcn` (即 `default`) 与 `overlays.default`。与 nixpkgs 的 `xivlauncher` 相同, xlcn 通过 `steam-run` 运行, 以便下载的 wine-xiv 能在 NixOS 上运行; `steam` 是非自由软件, 使用 overlay 时需要允许它。
 
 ```sh
-nix run github:LingLambda/XIVLauncherCN.Linux -- config show
+nix run git+https://github.com/LingLambda/XIVLauncherCN.Linux -- config show
 ```
 
 在 NixOS 配置中使用:
@@ -21,7 +21,7 @@ nix run github:LingLambda/XIVLauncherCN.Linux -- config show
 ```nix
 # flake.nix
 inputs.xlcn = {
-  url = "github:LingLambda/XIVLauncherCN.Linux";
+  url = "git+https://github.com/LingLambda/XIVLauncherCN.Linux";
   inputs.nixpkgs.follows = "nixpkgs";
 };
 
