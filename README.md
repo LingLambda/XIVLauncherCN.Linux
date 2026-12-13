@@ -113,6 +113,25 @@ nix build .#xlcn.fetch-deps && ./result nix/deps.json
 nix build .#xlcn
 ```
 
+## TODO
+
+与上游 Soil 相比尚缺的功能, 大致按优先级排列:
+
+- [ ] `install <目录>`: 全新安装游戏 (上游 `GameFreshInstallHandler`)
+- [ ] `news`: 公告 / 话题 / 横幅 (上游 `NewsService`)
+- [ ] `open pay|shop|gifts|risingstones|supply`: 以已登录状态打开充值、商城、礼包站、石之家、补给站 (上游 `LoginChannelContext` 换取网页登录票据)
+- [ ] `config set <键> <值>`: 修改 `launcherConfig.json` / `linuxConfig.json` 中的设置, 目前只能手动编辑
+- [ ] `config show` 显示 Dalamud 状态 (版本、线上哈希)
+- [ ] `account remove`: 删除账号
+- [ ] 为指定账号生成 `.desktop` 快捷方式 (上游 `CreateDesktopShortcut`)
+- [ ] `diag pack`: 生成诊断包 (上游 `DiagnosticsService.CreatePackAsync`)
+- [ ] 补丁原地应用总是回退为写完整副本, 原因待查
+- [ ] 逐账号设备信息 (上游 `AccountDeviceProfileWindow`)
+- [ ] 向已运行的游戏注入 Dalamud
+- [ ] 辅助程序 (随游戏启动 ACT 等, 上游 `CompanionAppManager`)
+
+不计划支持: WeGame 登录、启动器自更新 (由 Nix 负责)。
+
 ## 许可证
 
 GPL-3.0, 与上游相同。wine 运行环境部分移植自 goatcorp XIVLauncher.Core (GPL-3.0)。
