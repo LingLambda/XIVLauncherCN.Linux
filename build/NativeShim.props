@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <XdeltaShimLinuxPath>$(RepoRoot)native/xdelta-shim-linux/out/libxivlauncher_xdelta_shim.so</XdeltaShimLinuxPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Renamed so upstream NativeXdeltaBridge's hard-coded file name finds it; dlopen ignores the extension. -->
+    <None Include="$(XdeltaShimLinuxPath)" Link="xivlauncher_xdelta_shim.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="EnsureXdeltaShimLinux" BeforeTargets="Build">
+    <Error Condition="!Exists('$(XdeltaShimLinuxPath)')" Text="缺少 Linux xdelta 模块: 先运行 native/xdelta-shim-linux/build.sh" />
+  </Target>
+</Project>

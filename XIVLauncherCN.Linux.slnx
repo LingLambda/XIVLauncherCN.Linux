@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/XIVLauncher.Core/XIVLauncher.Core.csproj" />
+    <Project Path="src/XIVLauncher.Linux/XIVLauncher.Linux.csproj" />
+    <Project Path="src/XIVLauncher.Accounts/XIVLauncher.Accounts.csproj" />
+    <Project Path="src/XIVLauncher.Game/XIVLauncher.Game.csproj" />
+    <Project Path="src/XIVLauncher.ArgReader/XIVLauncher.ArgReader.csproj" />
+    <Project Path="src/XIVLauncher.Login/XIVLauncher.Login.csproj" />
+    <Project Path="src/XIVLauncher.GamePatch/XIVLauncher.GamePatch.csproj" />
+    <Project Path="src/XIVLauncher.Dalamud/XIVLauncher.Dalamud.csproj" />
+    <Project Path="src/XIVLauncher.Settings/XIVLauncher.Settings.csproj" />
+    <Project Path="src/XIVLauncher.Application/XIVLauncher.Application.csproj" />
+    <Project Path="src/XIVLauncher.Cli/XIVLauncher.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/XIVLauncher.Linux.Tests/XIVLauncher.Linux.Tests.csproj" />
+  </Folder>
+</Solution>

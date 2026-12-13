@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>XIVLauncher.Accounts</AssemblyName>
+    <RootNamespace>XIVLauncher.Accounts</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamSrc)XIVLauncher.Accounts/**/*.cs" Exclude="$(UpstreamSrc)XIVLauncher.Accounts/bin/**;$(UpstreamSrc)XIVLauncher.Accounts/obj/**" LinkBase="Upstream" />
+    <!-- one line per shadowed upstream file; scripts/upstream-status.sh parses exactly this form -->
+    <Compile Remove="$(UpstreamSrc)XIVLauncher.Accounts/Cred/Providers/CredentialManager.cs" />
+    <Compile Remove="$(UpstreamSrc)XIVLauncher.Accounts/Cred/Providers/WindowsHello.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../XIVLauncher.Core/XIVLauncher.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="KeySharp" />
+    <PackageReference Include="Konscious.Security.Cryptography.Argon2" />
+    <PackageReference Include="NSec.Cryptography" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="sqlite-net-pcl" />
+  </ItemGroup>
+</Project>

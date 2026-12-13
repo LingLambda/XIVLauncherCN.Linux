@@ -1,0 +1,4 @@
+bin/
+obj/
+native/xdelta-shim-linux/target/
+native/xdelta-shim-linux/out/

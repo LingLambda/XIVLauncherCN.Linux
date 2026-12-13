@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>XIVLauncher.Game</AssemblyName>
+    <RootNamespace>XIVLauncher.Game</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamSrc)XIVLauncher.Game/**/*.cs" Exclude="$(UpstreamSrc)XIVLauncher.Game/bin/**;$(UpstreamSrc)XIVLauncher.Game/obj/**" LinkBase="Upstream" />
+    <!-- one line per shadowed upstream file; scripts/upstream-status.sh parses exactly this form -->
+    <Compile Remove="$(UpstreamSrc)XIVLauncher.Game/NativeACLFix.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../XIVLauncher.Core/XIVLauncher.Core.csproj" />
+    <ProjectReference Include="../XIVLauncher.Linux/XIVLauncher.Linux.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Downloader" />
+    <PackageReference Include="Iced" />
+    <PackageReference Include="PInvoke.Kernel32" />
+    <PackageReference Include="Reloaded.Memory" />
+    <PackageReference Include="Reloaded.Memory.Buffers" />
+    <PackageReference Include="Reloaded.Memory.Sigscan" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="SharpCompress" />
+    <PackageReference Include="System.Management" />
+  </ItemGroup>
+</Project>

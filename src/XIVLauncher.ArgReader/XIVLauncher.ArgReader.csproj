@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>XIVLauncher.ArgReader</AssemblyName>
+    <RootNamespace>XIVLauncher.ArgReader</RootNamespace>
+    <OutputType>Library</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamSrc)XIVLauncher.ArgReader/**/*.cs" Exclude="$(UpstreamSrc)XIVLauncher.ArgReader/bin/**;$(UpstreamSrc)XIVLauncher.ArgReader/obj/**" LinkBase="Upstream" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../XIVLauncher.Core/XIVLauncher.Core.csproj" />
+    <ProjectReference Include="../XIVLauncher.Game/XIVLauncher.Game.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Sinks.Async" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+    <PackageReference Include="Serilog.Sinks.Debug" />
+    <PackageReference Include="Serilog.Sinks.File" />
+    <PackageReference Include="SharedMemory" />
+  </ItemGroup>
+</Project>

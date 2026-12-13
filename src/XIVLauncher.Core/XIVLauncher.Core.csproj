@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>XIVLauncher.Core</AssemblyName>
+    <RootNamespace>XIVLauncher.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamSrc)XIVLauncher.Core/**/*.cs" Exclude="$(UpstreamSrc)XIVLauncher.Core/bin/**;$(UpstreamSrc)XIVLauncher.Core/obj/**" LinkBase="Upstream" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="SharpCompress" />
+  </ItemGroup>
+</Project>

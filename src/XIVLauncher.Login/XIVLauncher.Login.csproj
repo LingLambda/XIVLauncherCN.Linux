@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>XIVLauncher.Login</AssemblyName>
+    <RootNamespace>XIVLauncher.Login</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamSrc)XIVLauncher.Login/**/*.cs" Exclude="$(UpstreamSrc)XIVLauncher.Login/bin/**;$(UpstreamSrc)XIVLauncher.Login/obj/**" LinkBase="Upstream" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../XIVLauncher.Accounts/XIVLauncher.Accounts.csproj" />
+    <ProjectReference Include="../XIVLauncher.ArgReader/XIVLauncher.ArgReader.csproj" />
+    <ProjectReference Include="../XIVLauncher.Core/XIVLauncher.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="StreamJsonRpc" />
+  </ItemGroup>
+</Project>

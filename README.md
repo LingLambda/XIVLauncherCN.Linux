@@ -1,0 +1,102 @@
+# XIVLauncherCN.Linux
+
+基于 [Soil (AtmoOmen/FFXIVQuickLauncher)](https://github.com/AtmoOmen/FFXIVQuickLauncher) 的国服 FFXIV 启动器 Linux 逻辑核心与命令行前端 `xlcn`。
+
+- 上游以 git 子模块形式放在 `upstream/`, **从不修改**。各 `src/<项目>/<项目>.csproj` 通过通配符编译上游源码, 只用同名 Linux 实现替换少数 Windows 专属文件 (`Compile Remove` 行, 位于各项目的 `Linux/` 目录)。
+- wine 环境采用 goatcorp / ottercorp XIVLauncher.Core 的托管 wine-xiv + DXVK 方案。
+- 支持盛趣账号登录 (扫码 / 密码 / 一键 / 快速登录)、V3 补丁更新、完整性校验与修复, 以及在 wine 中启动游戏并加载 Dalamud。
+
+不支持: WeGame 登录、向已运行的游戏注入 Dalamud、辅助程序、为不可写的游戏目录提权打补丁、全新安装游戏、启动器自更新。
+
+## 构建
+
+```sh
+git clone --recursive https://github.com/LingLambda/XIVLauncherCN.Linux.git
+cd XIVLauncherCN.Linux
+```
+
+### 1. 原生差分模块
+
+V3 补丁使用上游的 xdelta 桥接 C 代码, 在 `native/xdelta-shim-linux` 中以 POSIX 兼容头编译。为了兼容较老的 glibc, 推荐在容器中构建 (在仓库根目录运行):
+
+```sh
+docker run --rm -u "$(id -u):$(id -g)" -e CARGO_HOME=/tmp/cargo -v "$PWD":/src -w /src \
+    rust:1-bookworm native/xdelta-shim-linux/build.sh
+```
+
+产物为 `native/xdelta-shim-linux/out/libxivlauncher_xdelta_shim.so`, 构建 .NET 项目时会以 `xivlauncher_xdelta_shim.dll` 的文件名复制到输出目录 (上游按此文件名加载)。
+
+### 2. .NET
+
+需要 .NET 10 SDK。
+
+```sh
+dotnet build XIVLauncherCN.Linux.slnx -c Release
+dotnet test tests/XIVLauncher.Linux.Tests -c Release
+```
+
+发布自包含版本:
+
+```sh
+dotnet publish src/XIVLauncher.Cli -c Release -r linux-x64 --sc -o ~/build/xlcn
+```
+
+NixOS 上 nix SDK 自带的运行时包无法在 flatpak 沙盒中运行。发布时需改用微软官方运行时包: 让 `NetCoreTargetingPackRoot` 指向一个只包含 nix SDK 引用包链接的目录, 并使用独立的包缓存:
+
+```sh
+packs="$(dirname "$(readlink -f "$(command -v dotnet)")")/packs"
+mkdir -p /tmp/xlcn-packs
+for p in Microsoft.NETCore.App.Ref Microsoft.AspNetCore.App.Ref; do ln -sfn "$packs/$p" /tmp/xlcn-packs/$p; done
+dotnet publish src/XIVLauncher.Cli -c Release -r linux-x64 --sc \
+    -p:NetCoreTargetingPackRoot=/tmp/xlcn-packs --packages /tmp/xlcn-nuget -o ~/build/xlcn
+```
+
+## 在 flatpak 沙盒中运行
+
+可以借用 `cn.ottercorp.xivlaunchercn` 的运行环境 (需要 `tar`、`libsecret` 与 Secret Service 访问权限):
+
+```sh
+flatpak run --command="$HOME/build/xlcn/xlcn" cn.ottercorp.xivlaunchercn config show
+```
+
+## 使用
+
+数据目录默认为 `${XDG_DATA_HOME:-~/.local/share}/XIVLauncherCN`, 可用 `--roaming-path` 修改。所有命令都支持 `--account <账号 ID>` 切换当前账号, 以及 `-v` 输出详细日志。
+
+| 命令 | 说明 |
+|---|---|
+| `xlcn config show` | 显示路径、设置与已保存的账号 |
+| `xlcn config set-game-path <目录>` | 设置游戏目录 (目录下需有 `game/ffxiv_dx11.exe`) |
+| `xlcn wine setup` | 下载 wine-xiv 与 DXVK, 初始化 wine 前缀 |
+| `xlcn wine winecfg` / `xlcn wine kill` | 打开 winecfg / 结束前缀中的所有 wine 进程 |
+| `xlcn login [--method auto\|qr\|password\|push\|quick] [--user <账号>]` | 只登录, 不启动游戏 |
+| `xlcn launch [--method …] [--user …] [--no-dalamud\|--no-plugins\|--no-third] [-y]` | 登录并启动游戏 |
+| `xlcn update [-y]` / `xlcn verify [-y]` / `xlcn repair [-y]` | 安装更新 / 校验完整性 / 修复游戏文件 |
+
+`auto` 登录会先尝试恢复已保存的登录会话, 失败时改用扫码。二维码与验证码图片保存在运行时目录下的 `xlcn/` 中, 有图形会话时会自动打开。
+
+wine 相关设置 (esync/fsync、gamemode、DXVK HUD 与帧率限制、额外环境变量等) 保存在数据目录的 `linuxConfig.json` 中。
+
+退出码: 0 成功, 1 操作失败或被拒绝, 2 参数错误。
+
+## 同步上游
+
+```sh
+scripts/upstream-status.sh            # 与 origin/HEAD 比较
+scripts/upstream-status.sh <提交>     # 与指定提交比较
+```
+
+脚本只读, 会列出: 被替换的上游文件是否有改动 (需要移植到 `Linux/` 下的替换实现)、包与项目引用的差异、尚无覆盖项目的上游新项目, 以及可能影响兼容头或 Linux 运行器的改动。
+
+升级子模块:
+
+```sh
+git -C upstream checkout <提交>
+git add upstream
+dotnet build XIVLauncherCN.Linux.slnx -c Release
+dotnet test tests/XIVLauncher.Linux.Tests -c Release
+```
+
+## 许可证
+
+GPL-3.0, 与上游相同。wine 运行环境部分移植自 goatcorp XIVLauncher.Core (GPL-3.0)。

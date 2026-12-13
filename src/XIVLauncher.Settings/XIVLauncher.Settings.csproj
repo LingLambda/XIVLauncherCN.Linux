@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>XIVLauncher.Settings</AssemblyName>
+    <RootNamespace>XIVLauncher.Settings</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamSrc)XIVLauncher.Settings/**/*.cs" Exclude="$(UpstreamSrc)XIVLauncher.Settings/bin/**;$(UpstreamSrc)XIVLauncher.Settings/obj/**" LinkBase="Upstream" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../XIVLauncher.Core/XIVLauncher.Core.csproj" />
+    <ProjectReference Include="../XIVLauncher.Accounts/XIVLauncher.Accounts.csproj" />
+    <ProjectReference Include="../XIVLauncher.Login/XIVLauncher.Login.csproj" />
+    <ProjectReference Include="../XIVLauncher.Dalamud/XIVLauncher.Dalamud.csproj" />
+    <ProjectReference Include="../XIVLauncher.Game/XIVLauncher.Game.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Serilog" />
+  </ItemGroup>
+</Project>

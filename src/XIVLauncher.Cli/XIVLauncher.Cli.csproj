@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>xlcn</AssemblyName>
+    <RootNamespace>XIVLauncher.Cli</RootNamespace>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <Import Project="$(RepoRoot)build/NativeShim.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="../XIVLauncher.Application/XIVLauncher.Application.csproj" />
+    <ProjectReference Include="../XIVLauncher.Linux/XIVLauncher.Linux.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommandLineParser" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Sinks.Async" />
+    <PackageReference Include="Serilog.Sinks.File" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+    <PackageReference Include="Serilog.Enrichers.Sensitive" />
+  </ItemGroup>
+</Project>

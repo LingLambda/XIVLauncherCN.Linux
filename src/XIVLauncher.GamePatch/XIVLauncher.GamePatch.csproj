@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>XIVLauncher.GamePatch</AssemblyName>
+    <RootNamespace>XIVLauncher.GamePatch</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(UpstreamSrc)XIVLauncher.GamePatch/**/*.cs" Exclude="$(UpstreamSrc)XIVLauncher.GamePatch/bin/**;$(UpstreamSrc)XIVLauncher.GamePatch/obj/**" LinkBase="Upstream" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../XIVLauncher.Core/XIVLauncher.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="SharedMemory" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="XIVLauncher.Linux.Tests" />
+  </ItemGroup>
+</Project>
